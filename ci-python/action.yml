@@ -1,5 +1,5 @@
 name: ci-python
-description: A composite action build and test python packages.
+description: 'Deprecated: use ecmwf/reusable-workflows/ci-python instead.'
 inputs:
   requirements_path:
     description: Path to pip requirements file.
@@ -45,145 +45,11 @@ inputs:
   codecov_token:
     description: codecov.io upload token
     required: false
-
 runs:
   using: composite
   steps:
-    - name: Parse repository input
-      id: inputs
-      if: ${{ inputs.repository }}
-      shell: python3 {0}
-      run: |
-        import os
-        repo = "${{ inputs.repository }}"
-        subdir = "."
-        if ":" in repo:
-            _, repo = repo.split(":")
-        repo, ref = repo.split("@")
-        if repo.count("/") > 1:
-            owner, repo, subdir = repo.split("/", maxsplit=2)
-            repo = f"{owner}/{repo}"
-        with open(os.getenv("GITHUB_OUTPUT"), "a") as f:
-            print("repo", repo, sep="=", file=f)
-            print("ref", ref, sep="=", file=f)
-            print("subdir", subdir, sep="=", file=f)
-
-    - name: Checkout repository
-      if: ${{ inputs.checkout == 'true' }}
-      uses: actions/checkout@v3
-      with:
-        repository: ${{ steps.inputs.outputs.repo }}
-        ref: ${{ steps.inputs.outputs.ref }}
-        token: ${{ inputs.github_token }}
-
-    - name: Set env vars from matrix
-      if: ${{ inputs.env }}
-      shell: bash -e {0}
-      run: echo "${{ inputs.env }}" >> "$GITHUB_ENV"
-
-    - name: Setup python env
-      shell: bash -e {0}
-      # include openldap to provide a consistent environment with conda's openssl
-      run: |
-        source /opt/conda/etc/profile.d/conda.sh
-        conda create -y -p $RUNNER_TEMP/venv
-        conda activate $RUNNER_TEMP/venv
-        conda install -y python=${{ inputs.python_version }} openldap
-        if [ -n "${{ inputs.conda_install }}" ]; then
-          conda install -y ${{ inputs.conda_install }}
-        fi
-        pip install pytest pytest-cov build
-        if [ -f ${{ inputs.requirements_path }} ]; then
-          pip install -r ${{ inputs.requirements_path }} 
-        fi
-        # this is just to install the dependencies; the pkg will be overwritten later
-        if [ -n "${{ inputs.toml_opt_dep_sections }}" ]; then
-          cd ${{ steps.inputs.outputs.subdir }}
-          pip install -e .[${{ inputs.toml_opt_dep_sections }}]
-        fi
-
-    - name: Install dependencies
-      if: ${{ inputs.python_dependencies }}
-      shell: bash -ex {0}
-      run: |
-        source /opt/conda/etc/profile.d/conda.sh
-        conda activate $RUNNER_TEMP/venv
-
-        while IFS= read -r line && [[ -n "$line" ]]; do
-          vars=($(python <<HEREDOC
-        name = None
-        subdir = "."
-        repo = "$line"
-        if ":" in repo:
-            name, repo = repo.split(":", maxsplit=1)
-        repo, ref = repo.split("@", maxsplit=1)
-        if repo.count("/") > 1:
-            owner, repo, subdir = repo.split("/", maxsplit=2)
-        else:
-            owner, repo = repo.split("/", maxsplit=1)
-        if not name:
-            name = repo
-        print(f'{name} {owner} {repo} {subdir} {ref}')
-        HEREDOC
-        ))
-
-          name=${vars[0]}
-          owner=${vars[1]}
-          repo=${vars[2]}
-          subdir=${vars[3]}
-          ref=${vars[4]}
-          echo $name $owner $repo $subdir $ref
-          
-          mkdir -p $RUNNER_TEMP/ci-deps/$name/$subdir
-          cd $RUNNER_TEMP/ci-deps/$name/$subdir
-          git init
-          git remote add origin https://${{ inputs.github_token }}@github.com/$owner/$repo.git
-          git fetch --depth 1 origin $ref
-          git checkout FETCH_HEAD
-          cd $subdir
-          python -m build --sdist
-          pip install dist/*
-        done <<< "${{ inputs.python_dependencies }}"
-
-    - name: Install package
-      shell: bash -e {0}
-      run: |
-        source /opt/conda/etc/profile.d/conda.sh
-        conda activate $RUNNER_TEMP/venv
-        cd ${{ steps.inputs.outputs.subdir }}
-        python -m build --sdist
-        pip install dist/*
-
-    - name: Add dependency bin dirs to PATH
-      shell: bash -ex {0}
-      run: |
-        if [ -n "${{ inputs.bin_paths }}" ]; then
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
-        fi
-
-    - name: Run tests
-      env:
-        DYLD_LIBRARY_PATH: ${{ inputs.lib_path }}
-        LD_LIBRARY_PATH: ${{ inputs.lib_path }}
-      shell: bash -ex {0}
-      run: |
-        source /opt/conda/etc/profile.d/conda.sh
-        conda activate $RUNNER_TEMP/venv
-        echo "conda list:"
-        conda list
-        echo "pip list:"
-        pip list
-        cd ${{ steps.inputs.outputs.subdir }}
-        if [ -n "${{ inputs.test_cmd }}" ]; then
-          echo "Running package-supplied test command"
-          ${{ inputs.test_cmd }}
-        else
-          pytest --cov=./ --cov-report=xml
-          python -m coverage report
-        fi
-
-    - name: Codecov Upload
-      if: ${{ inputs.codecov_upload == 'true' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop' || contains(github.event_name, 'pull_request')) }}
-      uses: codecov/codecov-action@v4
-      with:
-        token: ${{ inputs.codecov_token }}
+  - name: Deprecated
+    shell: bash
+    run: |
+      echo "::error::ecmwf-actions/reusable-workflows/ci-python is deprecated: use ecmwf/reusable-workflows/ci-python instead."
+      exit 1

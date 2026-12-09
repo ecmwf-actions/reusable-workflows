@@ -1,25 +1,12 @@
 name: Label PR
-
 on:
   workflow_call:
-
 jobs:
-  label:
+  deprecated:
     runs-on: ubuntu-latest
-    if: ${{ github.event.pull_request.head.repo.fork }}
     steps:
-      - name: Add label `contributor`
-        if: ${{ github.event.action == 'opened' }}
-        uses: ecmwf/labeler@v1
-        with:
-          issue: ${{ github.event.number }}
-          label: contributor
-          action: add
-
-      - name: Remove label `approved-for-ci`
-        if: ${{ github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'approved-for-ci') }}
-        uses: ecmwf/labeler@v1
-        with:
-          issue: ${{ github.event.number }}
-          label: approved-for-ci
-          action: remove
+    - name: Deprecated
+      shell: bash
+      run: |
+        echo "::error::ecmwf-actions/reusable-workflows/.github/workflows/label-pr.yml is deprecated and was removed: delete the workflow that calls it."
+        exit 1

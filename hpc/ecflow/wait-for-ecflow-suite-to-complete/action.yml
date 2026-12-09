@@ -1,6 +1,5 @@
 name: wait-for-ecflow-suite-to-complete
-description: |
-  A Github action to check that the suite status is complete on an ecflow server.
+description: 'Deprecated: use ecmwf/reusable-workflows/hpc/ecflow/wait-for-ecflow-suite-to-complete instead.'
 inputs:
   troika_user:
     description: User used to submit troika job.
@@ -32,45 +31,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Monitor suite from ecflow server
-      uses: ecmwf-actions/reusable-workflows/ci-hpc-generic@v2
-      with:
-        template: |
-          set -eux
-          # Load modules of interest
-          module load ecflow
-
-          # Set ecflow server variables
-          export ECF_HOST=${{ inputs.ecflow_host }}
-          export ECF_PORT=${{ inputs.ecflow_port }}
-
-          # Suite status
-          COMPLETE_STATUS=complete
-          ABORTED_STATUS=aborted
-          STATUS=""
-
-          # Check the suite status every DELAY seconds during at most TIMEOUT seconds.
-          # If the suite is not complete after TIMEOUT seconds, exit with an error.
-          TIMEOUT=${{ inputs.timeout }}  # seconds
-          DELAY=${{ inputs.delay }}  # seconds
-          TIME=0  # initialisation
-
-          while [[ "$STATUS" != "$COMPLETE_STATUS" ]]; do
-              STATUS=$(ecflow_client --query state /${{ inputs.suite_name }})
-              # Check for errors
-              if [ "$STATUS" == "$ABORTED_STATUS" ]; then
-                  echo "Suite status is aborted. Exiting with an error."
-                  false
-              fi
-              # Sleep and check for timeout
-              if [ $TIME -lt $TIMEOUT ]; then
-                  sleep $DELAY
-                  TIME=$((TIME+$DELAY))
-              else
-                  echo "Timeout is reached. Exiting with an error."
-                  false
-              fi
-          done
-        sbatch_options: ${{ inputs.sbatch_options }}
-        troika_user: ${{ inputs.troika_user }}
-        site: ${{ inputs.site }}
+  - name: Deprecated
+    shell: bash
+    run: |
+      echo "::error::ecmwf-actions/reusable-workflows/hpc/ecflow/wait-for-ecflow-suite-to-complete is deprecated: use ecmwf/reusable-workflows/hpc/ecflow/wait-for-ecflow-suite-to-complete instead."
+      exit 1

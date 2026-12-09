@@ -1,5 +1,5 @@
 name: ecmwf-sites-upload
-description: Composite action to handle uploading html files to sites.ecmwf.int
+description: 'Deprecated: use ecmwf/reusable-workflows/ecmwf-sites-upload instead.'
 inputs:
   token:
     description: Authentication token
@@ -16,12 +16,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
-      with:
-        python-version: '3.x'
-
-    - shell: bash
-      run: pip install sites-toolkit --upgrade --index-url https://get.ecmwf.int/repository/pypi-all/simple
-
-    - shell: bash
-      run: python $GITHUB_ACTION_PATH/upload.py --token=${{ inputs.token }} --path=${{ inputs.path }} --space=${{ inputs.space }} --name=${{ inputs.name }}
+  - name: Deprecated
+    shell: bash
+    run: |
+      echo "::error::ecmwf-actions/reusable-workflows/ecmwf-sites-upload is deprecated: use ecmwf/reusable-workflows/ecmwf-sites-upload instead."
+      exit 1

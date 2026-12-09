@@ -1,6 +1,5 @@
 name: build-package-hpc generic
-description: |
-  A Github action to submit generic CI jobs to the HPC
+description: 'Deprecated: use ecmwf/reusable-workflows/ci-hpc-generic instead.'
 inputs:
   troika_user:
     description: User used to submit troika job.
@@ -30,14 +29,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Run build-package-hpc
-      shell: bash
-      env:
-        TEMPLATE_INPUT: ${{ inputs.template }}
-        SBATCH_INPUT: ${{ inputs.sbatch_options }}
-        TEMPLATE_DATA: ${{ inputs.template_data }}
-      run: |
-        cd ${{ inputs.path }}
-        poetry run python -m build_package_hpc generic --troika-user=${{ inputs.troika_user }} --site=${{ inputs.site }} \
-        --workdir=${{ inputs.workdir }} \
-        --output-dir=${{ inputs.output_dir }}
+  - name: Deprecated
+    shell: bash
+    run: |
+      echo "::error::ecmwf-actions/reusable-workflows/ci-hpc-generic is deprecated: use ecmwf/reusable-workflows/ci-hpc-generic instead."
+      exit 1
